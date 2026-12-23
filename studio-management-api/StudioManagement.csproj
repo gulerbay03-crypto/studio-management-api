@@ -7,6 +7,7 @@
     <UserSecretsId>studio-management-api-local</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Supabase" Version="8.15.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
     <PackageReference Include="Npgsql" Version="10.0.0" />
   </ItemGroup>

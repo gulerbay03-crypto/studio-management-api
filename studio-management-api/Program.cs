@@ -75,7 +75,30 @@ builder.Services.AddScoped<MemberService>();
 
 var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy("React", policy =>
-    policy.WithOrigins(origins).WithMethods("GET", "POST", "PUT").WithHeaders("Content-Type")));
+    policy.WithOrigins(origins).WithMethods("GET", "POST", "PUT", "DELETE").WithHeaders("Content-Type")));
+
+builder.Services.AddScoped<Supabase.Client>(_ =>
+{
+    /* builder.Services: api projesinin servis koleksiyonudur.
+    AddScoped:her http isteği için bir servis nesnesi oluşturulmasını sağlar. 
+    Supabase.Client: Supanbase ile iletişim kurmamızı sağlayan sınıftır.
+    _ => Lambda ifadesi ile Supabase.Client nesnesi oluşturuluyor.
+
+     */
+
+    var url= builder.Configuration["Supabase:Url"];
+    var key = builder.Configuration["Supabase:Key"];
+    return new Supabase.Client(url!,key!,
+    new Supabase.SupabaseOptions
+    {
+        AutoConnectRealtime=true, // gerçek zamanlı bağlantının otomatik olarak başlatılmasını sağlar//
+    });
+
+/*SupabaseOptions: Supabase istemcisinin çalışma ayarlarını belirler.
+AutoConnectRealtime=false: Gerçek zamanlı bağlantının 
+otomatik olarak başlatılmasını engeller.
+*/
+});
 
 var app = builder.Build();
 if (provider == "Postgres")

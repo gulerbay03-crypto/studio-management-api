@@ -22,6 +22,40 @@ public class MockStudioRepository : IStudioRepository
     private readonly bool dailyDemoDates;
     private readonly DateOnly seedDate;
 
+    public void SaveItem(Catalog kind, int? id, string name)
+    {
+        lock (gate)
+        {
+            if (kind == Catalog.Rooms) Upsert(rooms, x => x.Id, id, key => new Room(key, name));
+            else if (kind == Catalog.LessonTypes) Upsert(lessonTypes, x => x.Id, id, key => new LessonType(key, name));
+            else Upsert(trainers, x => x.Id, id, key => new Trainer(key, name, trainers.Find(x => x.Id == key)?.HourlyFee ?? 0));
+        }
+    }
+    private static void Upsert<T>(List<T> list, Func<T, int> getId, int? id, Func<int, T> make)
+    {
+        if (id is int key) list[list.FindIndex(x => getId(x) == key)] = make(key);
+        else list.Add(make(list.Select(getId).DefaultIfEmpty(0).Max() + 1));
+    }
+    public void DeleteItem(Catalog kind, int id)
+    {
+        lock (gate)
+        {
+            if (kind == Catalog.Rooms) rooms.RemoveAll(x => x.Id == id);
+            else if (kind == Catalog.Trainers) trainers.RemoveAll(x => x.Id == id);
+            else lessonTypes.RemoveAll(x => x.Id == id);
+        }
+    }
+    public void DeleteSession(int id) { lock (gate) sessions.RemoveAll(x => x.Id == id); }
+    public void DeleteMember(int id)
+    {
+        lock (gate)
+        {
+            enrollments.RemoveAll(x => x.MemberId == id);
+            dues.RemoveAll(x => x.MemberId == id);
+            members.RemoveAll(x => x.Id == id);
+        }
+    }
+
     public MockStudioRepository(StudioClock clock, bool dailyDemoDates = false)
     {
         this.clock = clock;

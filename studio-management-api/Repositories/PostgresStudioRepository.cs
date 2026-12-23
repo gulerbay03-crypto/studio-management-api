@@ -6,6 +6,32 @@ namespace StudioManagement.Repositories;
 // Aynı sözleşme ve modeller: Controller / Service / DTO katmanları değişmez.
 public class PostgresStudioRepository(NpgsqlDataSource dataSource) : IStudioRepository
 {
+    private static string Table(Catalog kind) => kind switch
+    {
+        Catalog.Rooms => "studio.rooms", Catalog.Trainers => "studio.trainers", _ => "studio.lesson_types"
+    };
+    public void SaveItem(Catalog kind, int? id, string name)
+    {
+        if (id is int key) Update($"UPDATE {Table(kind)} SET name = @name WHERE id = @id", ("name", name), ("id", key));
+        else Update($"INSERT INTO {Table(kind)} (name{(kind == Catalog.Trainers ? ", hourly_fee" : "")}) VALUES (@name{(kind == Catalog.Trainers ? ", 0" : "")})", ("name", name));
+    }
+    public void DeleteItem(Catalog kind, int id) => Update($"DELETE FROM {Table(kind)} WHERE id = @id", ("id", id));
+    public void DeleteSession(int id) => Update("DELETE FROM studio.sessions WHERE id = @id", ("id", id));
+    // Üyenin ders ve aidat kayıtları aynı transaction içinde silinir.
+    public void DeleteMember(int id)
+    {
+        using var connection = dataSource.OpenConnection();
+        using var transaction = connection.BeginTransaction();
+        foreach (var sql in new[] { "DELETE FROM studio.enrollments WHERE member_id = @id",
+            "DELETE FROM studio.membership_dues WHERE member_id = @id", "DELETE FROM studio.members WHERE id = @id" })
+        {
+            using var command = new NpgsqlCommand(sql, connection, transaction);
+            command.Parameters.AddWithValue("id", id);
+            command.ExecuteNonQuery();
+        }
+        transaction.Commit();
+    }
+
     public void CheckConnection()
     {
         using var command = dataSource.CreateCommand("""

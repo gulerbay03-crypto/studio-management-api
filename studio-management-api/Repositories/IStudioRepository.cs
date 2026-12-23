@@ -2,8 +2,14 @@ using StudioManagement.Models;
 
 namespace StudioManagement.Repositories;
 
+public enum Catalog { Rooms, Trainers, LessonTypes }
+
 public interface IStudioRepository
 {
+    void SaveItem(Catalog kind, int? id, string name);
+    void DeleteItem(Catalog kind, int id);
+    void DeleteMember(int id);
+    void DeleteSession(int id);
     IReadOnlyList<Room> GetRooms();
     IReadOnlyList<Trainer> GetTrainers();
     Trainer? GetTrainer(int id);

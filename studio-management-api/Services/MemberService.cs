@@ -19,6 +19,12 @@ public class MemberService(IStudioRepository repository)
         return GetById(id);
     }
 
+    public void Delete(int id)
+    {
+        FindMember(id);
+        repository.DeleteMember(id);
+    }
+
     public MemberLessonsDto GetLessons(int id)
     {
         FindMember(id);
