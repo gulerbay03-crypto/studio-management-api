@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace StudioManagement.DTOs;
 
 public record LookupDto(int Id, string Name);
+public record TrainerDto(int Id, string Name, decimal HourlyFee);
 public record TrainerFeeDto(int TrainerId, decimal HourlyFee, string Currency);
 
 public class TrainerFeeRequest

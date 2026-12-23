@@ -9,10 +9,10 @@ namespace StudioManagement.Controllers;
 public class TrainersController(CatalogService service) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<IReadOnlyList<LookupDto>> GetTrainers()
-    {
-        return Ok(service.GetTrainers());
-    }
+public ActionResult<IReadOnlyList<TrainerDto>> GetTrainers()
+{
+    return Ok(service.GetTrainerList());
+}
 
     [HttpGet("{id:int}/fee")]
     public ActionResult<TrainerFeeDto> GetFee(int id)

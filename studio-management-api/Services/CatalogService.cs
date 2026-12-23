@@ -28,6 +28,7 @@ public class CatalogService(IStudioRepository repository)
     private void Ensure(Catalog kind, int id)
     {
         var list = kind switch { Catalog.Rooms => GetRooms(), Catalog.Trainers => GetTrainers(), _ => GetLessonTypes() };
+        
         if (!list.Any(x => x.Id == id)) throw new KeyNotFoundException("Kayıt bulunamadı.");
     }
 
@@ -38,12 +39,15 @@ public class CatalogService(IStudioRepository repository)
             .ToArray();
     }
 
-    public IReadOnlyList<LookupDto> GetTrainers()
+   public IReadOnlyList<LookupDto> GetTrainers()
     {
         return repository.GetTrainers()
             .Select(x => new LookupDto(x.Id, x.Name))
             .ToArray();
     }
+
+    public IReadOnlyList<TrainerDto> GetTrainerList() =>
+        repository.GetTrainers().Select(x => new TrainerDto(x.Id, x.Name, x.HourlyFee)).ToArray();
 
     public IReadOnlyList<LookupDto> GetLessonTypes()
     {
